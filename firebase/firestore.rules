@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Utilizatori: fiecare își citește/creează propriul document; rolul nu poate fi ales de utilizator.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'user';
+      allow update: if isAdmin();
+    }
+
+    // Măsurători: citire publică, scriere doar autentificat și validat.
+    match /measurements/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.operator in ['Digi', 'Orange', 'Vodafone']
+        && request.resource.data.networkType in ['4G', '5G']
+        && request.resource.data.quality is int
+        && request.resource.data.quality >= 1 && request.resource.data.quality <= 5
+        && request.resource.data.lat is number && request.resource.data.lng is number
+        && request.resource.data.source == 'live'
+        && request.resource.data.status == 'visible';
+      allow update, delete: if isAdmin();
+    }
+
+    // Propuneri Wi-Fi: orice utilizator propune, doar adminul aprobă.
+    match /wifi_suggestions/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+  }
+}

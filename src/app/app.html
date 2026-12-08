@@ -1,0 +1,57 @@
+<div class="flex h-full flex-col">
+  <header class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-2">
+    <div class="flex items-center gap-6">
+      <a routerLink="/" class="text-lg font-semibold text-gray-900">SignalMap</a>
+      <nav class="flex gap-4 text-sm text-gray-600">
+        <a
+          routerLink="/"
+          routerLinkActive="font-semibold text-blue-600"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="hover:text-gray-900"
+        >
+          Hartă
+        </a>
+        <a
+          routerLink="/raporteaza"
+          routerLinkActive="font-semibold text-blue-600"
+          class="hover:text-gray-900"
+        >
+          Raportează semnal
+        </a>
+        @if ((fb.role$ | async) === 'admin') {
+          <a
+            routerLink="/admin"
+            routerLinkActive="font-semibold text-blue-600"
+            class="hover:text-gray-900"
+          >
+            Admin
+          </a>
+        }
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 text-sm">
+      @if (fb.user$ | async; as user) {
+        <span class="hidden text-gray-600 sm:inline">{{ user.email }}</span>
+        <button
+          type="button"
+          (click)="logout()"
+          class="rounded-md border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
+        >
+          Deconectare
+        </button>
+      } @else {
+        <a
+          routerLink="/login"
+          class="rounded-md bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-700"
+        >
+          Autentificare
+        </a>
+      }
+    </div>
+  </header>
+
+  <main class="min-h-0 flex-1">
+    <router-outlet />
+  </main>
+</div>
