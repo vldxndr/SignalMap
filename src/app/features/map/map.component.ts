@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Unsubscribe } from 'firebase/firestore';
 import { FirebaseService } from '../../core/firebase.service';
+import { arcgisOAuthEnabled, arcgisSignIn, arcgisSignOut, arcgisUser } from '../../core/arcgis-auth';
 import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } from '../../core/map.service';
 
 @Component({
@@ -105,6 +106,36 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
             }
           </section>
 
+          @if (oauthEnabled) {
+            <section class="space-y-2 border-t border-gray-100 pt-4">
+              <h2 class="font-semibold text-gray-900">ArcGIS Online</h2>
+              @if (arcgisUser) {
+                <p class="text-gray-700">Conectat ca <strong>{{ arcgisUser }}</strong>; straturile private sunt încărcate.</p>
+                <button
+                  type="button"
+                  (click)="arcgisLogout()"
+                  class="w-full rounded-lg border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Deconectare ArcGIS
+                </button>
+              } @else {
+                <p class="text-xs text-gray-500">
+                  Straturile publicate în ArcGIS Online (Feature Service privat) necesită autentificare.
+                </p>
+                <button
+                  type="button"
+                  (click)="arcgisLogin()"
+                  class="w-full rounded-lg bg-gray-900 px-3 py-1.5 font-medium text-white hover:bg-gray-700"
+                >
+                  Conectare ArcGIS Online
+                </button>
+                @if (arcgisError) {
+                  <p class="rounded-lg bg-amber-50 px-2 py-1.5 text-xs text-amber-800">{{ arcgisError }}</p>
+                }
+              }
+            </section>
+          }
+
           <section class="space-y-2 border-t border-gray-100 pt-4">
             <h2 class="font-semibold text-gray-900">Legendă</h2>
             <div class="flex items-center gap-2 text-gray-700">
@@ -162,6 +193,10 @@ export class MapComponent implements OnInit, OnDestroy {
   dbError = '';
   layerList: { key: LayerKey; label: string; visible: boolean }[] = [];
 
+  readonly oauthEnabled = arcgisOAuthEnabled();
+  arcgisUser = arcgisUser();
+  arcgisError = '';
+
   readonly qualities = [1, 2, 3, 4, 5];
   readonly colors = QUALITY_COLORS;
   readonly wifiTypes = [
@@ -217,6 +252,23 @@ export class MapComponent implements OnInit, OnDestroy {
     this.maps.setLayerVisible(key, visible);
     const item = this.layerList.find((l) => l.key === key);
     if (item) item.visible = visible;
+  }
+
+  async arcgisLogin() {
+    this.arcgisError = '';
+    try {
+      // Fluxul OAuth face redirect către ArcGIS Online și revine în aplicație;
+      // la revenire main.ts preia sesiunea și harta încarcă straturile private.
+      await arcgisSignIn();
+      window.location.reload();
+    } catch (e) {
+      console.warn('Autentificare ArcGIS eșuată:', e);
+      this.arcgisError = 'Autentificarea ArcGIS nu a reușit (verifică Client ID-ul și Redirect URL-ul).';
+    }
+  }
+
+  arcgisLogout() {
+    arcgisSignOut();
   }
 
   ngOnDestroy() {

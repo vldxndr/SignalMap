@@ -3,6 +3,7 @@ import Map from '@arcgis/core/Map';
 import MapView from '@arcgis/core/views/MapView';
 import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer';
+import WFSLayer from '@arcgis/core/layers/WFSLayer';
 import Layer from '@arcgis/core/layers/Layer';
 import Graphic from '@arcgis/core/Graphic';
 import Point from '@arcgis/core/geometry/Point';
@@ -10,11 +11,36 @@ import PopupTemplate from '@arcgis/core/PopupTemplate';
 import esriConfig from '@arcgis/core/config';
 import { environment } from '../../environments/environment';
 import { MeasurementDoc } from './firebase.service';
+import { arcgisUser, canUseArcgisHostedLayers } from './arcgis-auth';
 
 const BUCURESTI: { center: [number, number]; zoom: number } = {
   center: [26.1025, 44.4268],
   zoom: 11,
 };
+
+/** Strat vectorial interogabil: GeoJSON local, Feature Service ArcGIS sau WFS (GeoServer). */
+type VectorLayer = GeoJSONLayer | FeatureLayer | WFSLayer;
+
+/** URL de serviciu OGC WFS (ex. GeoServer)? */
+function isWfsUrl(url: string): boolean {
+  return /[?&]service=wfs\b/i.test(url) || /\/wfs\/?(\?|$)/i.test(url);
+}
+
+/**
+ * Creează stratul potrivit pentru URL:
+ *  - WFS (GeoServer): WFSLayer, numele stratului din parametrul typeName(s);
+ *  - Feature Service ArcGIS: FeatureLayer, doar dacă avem acces (API key sau login OAuth).
+ */
+function createServiceLayer(url: string, props: Record<string, any>): VectorLayer | undefined {
+  if (isWfsUrl(url)) {
+    const u = new URL(url, window.location.href);
+    const name = u.searchParams.get('typeNames') ?? u.searchParams.get('typeName') ?? undefined;
+    ['typeName', 'typeNames', 'request'].forEach((p) => u.searchParams.delete(p));
+    return new WFSLayer({ url: u.toString(), name, ...props });
+  }
+  if (!canUseArcgisHostedLayers()) return undefined;
+  return new FeatureLayer({ url, ...props });
+}
 
 export type LayerKey = 'wifi' | 'measurements' | 'sectoare' | 'antene';
 
@@ -48,7 +74,7 @@ export class MapService {
   view?: MapView;
 
   private layers: Partial<Record<LayerKey, Layer>> = {};
-  private wifiLayer?: GeoJSONLayer | FeatureLayer;
+  private wifiLayer?: VectorLayer;
   private measurementsLayer?: FeatureLayer;
   private rawMeasurements: MeasurementDoc[] = [];
   private filters: MapFilters = { ...DEFAULT_FILTERS };
@@ -96,7 +122,8 @@ export class MapService {
     operations.push(wifi);
 
     const map = new Map({
-      basemap: environment.arcgis.apiKey ? 'streets-vector' : 'osm',
+      // Basemap-ul ArcGIS cere API key sau o sesiune ArcGIS (OAuth); altfel OSM.
+      basemap: environment.arcgis.apiKey || arcgisUser() ? 'streets-vector' : 'osm',
       layers: operations,
     });
     this.view = new MapView({
@@ -131,7 +158,7 @@ export class MapService {
 
   // ---------- Wi-Fi ----------
 
-  private createWifiLayer(): GeoJSONLayer | FeatureLayer {
+  private createWifiLayer(): VectorLayer {
     const popup = new PopupTemplate({
       title: '{name}',
       expressionInfos: [
@@ -165,14 +192,15 @@ export class MapService {
       },
     } as any;
 
-    // Feature Layer din ArcGIS Online când e configurat, altfel GeoJSON local.
+    // Feature Service (ArcGIS Online) sau WFS (GeoServer) când e configurat și accesibil,
+    // altfel GeoJSON local.
     if (environment.arcgis.wifiLayerUrl) {
-      return new FeatureLayer({
-        url: environment.arcgis.wifiLayerUrl,
+      const remote = createServiceLayer(environment.arcgis.wifiLayerUrl, {
         title: 'Wi-Fi public',
         popupTemplate: popup,
         renderer,
       });
+      if (remote) return remote;
     }
     return new GeoJSONLayer({
       url: 'assets/wifi_hotspots_clean.geojson',
@@ -182,9 +210,9 @@ export class MapService {
     });
   }
 
-  private createOptionalLayer(url: string | undefined, title: string, renderer: any): FeatureLayer | undefined {
+  private createOptionalLayer(url: string | undefined, title: string, renderer: any): VectorLayer | undefined {
     if (!url) return undefined;
-    return new FeatureLayer({ url, title, renderer });
+    return createServiceLayer(url, { title, renderer });
   }
 
   // ---------- Măsurători (Firestore → FeatureLayer client-side) ----------
