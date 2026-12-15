@@ -54,3 +54,6 @@ __pycache__/
 *.pyc
 *firebase-adminsdk*.json
 serviceAccount.json
+
+# Cache Firebase (se regenereaza la fiecare deploy)
+.firebase/
