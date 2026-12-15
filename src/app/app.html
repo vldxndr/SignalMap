@@ -31,6 +31,32 @@
     </div>
 
     <div class="flex items-center gap-3 text-sm">
+      @if (arcgisEnabled) {
+        @if (arcgisUser) {
+          <span class="hidden items-center gap-1.5 text-gray-600 md:inline-flex" title="Conectat la ArcGIS Online">
+            <span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
+            ArcGIS: {{ arcgisUser }}
+          </span>
+          <button
+            type="button"
+            (click)="arcgisLogout()"
+            class="rounded-md border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
+            title="Deconectare ArcGIS Online"
+          >
+            Ieșire ArcGIS
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="arcgisLogin()"
+            class="rounded-md border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
+            [title]="arcgisError || 'Încarcă straturile private din ArcGIS Online'"
+          >
+            Conectare ArcGIS
+          </button>
+        }
+        <span class="h-5 w-px bg-gray-200"></span>
+      }
       @if (fb.user$ | async; as user) {
         <span class="hidden text-gray-600 sm:inline">{{ user.email }}</span>
         <button
