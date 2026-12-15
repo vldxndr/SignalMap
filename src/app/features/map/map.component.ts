@@ -17,14 +17,14 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
       <button
         type="button"
         (click)="panelOpen = !panelOpen"
-        class="absolute left-3 top-3 z-10 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 shadow-md hover:bg-gray-50"
+        class="btn-secondary absolute left-3 top-3 z-10 shadow-md"
       >
         {{ panelOpen ? 'Ascunde filtrele' : 'Filtre și straturi' }}
       </button>
 
       @if (panelOpen) {
         <aside
-          class="absolute left-3 top-14 z-10 max-h-[calc(100%-5rem)] w-72 space-y-4 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-lg"
+          class="panel absolute left-3 top-16 z-10 max-h-[calc(100%-5.5rem)] w-72 space-y-4 overflow-y-auto p-4 text-sm"
         >
           <section class="space-y-3">
             <h2 class="font-semibold text-gray-900">Măsurători de semnal</h2>
@@ -34,7 +34,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.operator"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toți operatorii</option>
                 <option value="Digi">Digi</option>
@@ -48,7 +48,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.networkType"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">4G și 5G</option>
                 <option value="4G">4G</option>
@@ -70,7 +70,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.fee"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toate</option>
                 <option value="no">Gratuit</option>
@@ -85,7 +85,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.wifiType"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toate tipurile</option>
                 @for (t of wifiTypes; track t) {
@@ -145,7 +145,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
 
       <a
         routerLink="/raporteaza"
-        class="absolute bottom-8 right-4 z-10 rounded-full bg-blue-600 px-5 py-3 text-sm font-medium text-white shadow-lg hover:bg-blue-700"
+        class="absolute bottom-8 right-4 z-10 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-cream shadow-lg hover:bg-brand-700"
       >
         + Raportează semnal
       </a>

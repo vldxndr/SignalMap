@@ -45,7 +45,7 @@ import { FirebaseService } from '../../core/firebase.service';
               required
               [(ngModel)]="email"
               placeholder="nume@exemplu.ro"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              class="input"
             />
           </div>
 
@@ -59,7 +59,7 @@ import { FirebaseService } from '../../core/firebase.service';
               minlength="6"
               [(ngModel)]="password"
               placeholder="Minim 6 caractere"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              class="input"
             />
           </div>
 
@@ -75,7 +75,7 @@ import { FirebaseService } from '../../core/firebase.service';
                 required
                 [(ngModel)]="confirmPassword"
                 placeholder="Repetă parola"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                class="input"
               />
             </div>
           }
@@ -87,7 +87,7 @@ import { FirebaseService } from '../../core/firebase.service';
           <button
             type="submit"
             [disabled]="loading"
-            class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            class="btn-primary w-full"
           >
             @if (loading) {
               Se procesează...
