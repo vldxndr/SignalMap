@@ -8,30 +8,47 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Utilizatori: fiecare își citește/creează propriul document; rolul nu poate fi ales de utilizator.
+    // Utilizatori: fiecare își creează/citește propriul document; rolul nu poate fi ales de utilizator.
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
-                    && request.resource.data.role == 'user';
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt'])
+        && request.resource.data.role == 'user';
       allow update: if isAdmin();
     }
 
-    // Măsurători: citire publică, scriere doar autentificat și validat.
+    // Măsurători: citire publică; creare doar autentificat, cu câmpuri validate.
     match /measurements/{id} {
       allow read: if true;
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'uid', 'operator', 'networkType', 'quality', 'downloadMbps', 'pingMs',
+             'lat', 'lng', 'accuracyM', 'source', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['uid', 'operator', 'networkType', 'quality', 'lat', 'lng', 'source', 'status', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.operator in ['Digi', 'Orange', 'Vodafone']
         && request.resource.data.networkType in ['4G', '5G']
         && request.resource.data.quality is int
         && request.resource.data.quality >= 1 && request.resource.data.quality <= 5
-        && request.resource.data.lat is number && request.resource.data.lng is number
+        && request.resource.data.lat is number
+        && request.resource.data.lat >= 44.30 && request.resource.data.lat <= 44.58
+        && request.resource.data.lng is number
+        && request.resource.data.lng >= 25.92 && request.resource.data.lng <= 26.30
+        && (!('accuracyM' in request.resource.data) || request.resource.data.accuracyM is number)
+        && (!('downloadMbps' in request.resource.data)
+            || (request.resource.data.downloadMbps is number
+                && request.resource.data.downloadMbps >= 0 && request.resource.data.downloadMbps <= 2000))
+        && (!('pingMs' in request.resource.data)
+            || (request.resource.data.pingMs is number
+                && request.resource.data.pingMs >= 0 && request.resource.data.pingMs <= 5000))
         && request.resource.data.source == 'live'
-        && request.resource.data.status == 'visible';
+        && request.resource.data.status == 'visible'
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if isAdmin();
     }
 
-    // Propuneri Wi-Fi: orice utilizator propune, doar adminul aprobă.
+    // Propuneri Wi-Fi (bonus): orice utilizator propune, doar adminul aprobă.
     match /wifi_suggestions/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow create: if signedIn()
