@@ -1,28 +1,28 @@
 <div class="flex h-full flex-col">
-  <header class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-2">
+  <header class="app-header">
     <div class="flex items-center gap-6">
-      <a routerLink="/" class="text-lg font-semibold text-gray-900">SignalMap</a>
-      <nav class="flex gap-4 text-sm text-gray-600">
+      <a routerLink="/" class="app-logo">SignalMap</a>
+      <nav class="flex gap-1 text-sm">
         <a
           routerLink="/"
-          routerLinkActive="font-semibold text-blue-600"
+          routerLinkActive="nav-link-active"
           [routerLinkActiveOptions]="{ exact: true }"
-          class="hover:text-gray-900"
+          class="nav-link"
         >
           Hartă
         </a>
         <a
           routerLink="/raporteaza"
-          routerLinkActive="font-semibold text-blue-600"
-          class="hover:text-gray-900"
+          routerLinkActive="nav-link-active"
+          class="nav-link"
         >
           Raportează semnal
         </a>
         @if ((fb.role$ | async) === 'admin') {
           <a
             routerLink="/admin"
-            routerLinkActive="font-semibold text-blue-600"
-            class="hover:text-gray-900"
+            routerLinkActive="nav-link-active"
+            class="nav-link"
           >
             Admin
           </a>
@@ -31,19 +31,45 @@
     </div>
 
     <div class="flex items-center gap-3 text-sm">
+      @if (arcgisEnabled) {
+        @if (arcgisUser) {
+          <span class="hidden items-center gap-1.5 text-cream/80 md:inline-flex" title="Conectat la ArcGIS Online">
+            <span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
+            ArcGIS: {{ arcgisUser }}
+          </span>
+          <button
+            type="button"
+            (click)="arcgisLogout()"
+            class="btn-header"
+            title="Deconectare ArcGIS Online"
+          >
+            Ieșire ArcGIS
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="arcgisLogin()"
+            class="btn-header"
+            [title]="arcgisError || 'Încarcă straturile private din ArcGIS Online'"
+          >
+            Conectare ArcGIS
+          </button>
+        }
+        <span class="h-5 w-px bg-cream/30"></span>
+      }
       @if (fb.user$ | async; as user) {
-        <span class="hidden text-gray-600 sm:inline">{{ user.email }}</span>
+        <span class="hidden text-cream/80 sm:inline">{{ user.email }}</span>
         <button
           type="button"
           (click)="logout()"
-          class="rounded-md border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
+          class="btn-header"
         >
           Deconectare
         </button>
       } @else {
         <a
           routerLink="/login"
-          class="rounded-md bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-700"
+          class="btn-header-solid"
         >
           Autentificare
         </a>

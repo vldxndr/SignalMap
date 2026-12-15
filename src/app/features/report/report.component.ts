@@ -49,7 +49,7 @@ const QUALITY_LABELS: Record<number, { title: string; color: string }> = {
                 type="button"
                 (click)="useGps()"
                 [disabled]="locating"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-50"
               >
                 @if (locating) {
                   Se detectează GPS...
@@ -96,8 +96,8 @@ const QUALITY_LABELS: Record<number, { title: string; color: string }> = {
                     (click)="operator = op"
                     [class]="
                       operator === op
-                        ? 'rounded-lg border border-blue-600 bg-blue-600 py-2 text-sm font-medium text-white'
-                        : 'rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+                        ? 'option-active'
+                        : 'option'
                     "
                   >
                     {{ op }}
@@ -115,8 +115,8 @@ const QUALITY_LABELS: Record<number, { title: string; color: string }> = {
                     (click)="networkType = net"
                     [class]="
                       networkType === net
-                        ? 'rounded-lg border border-blue-600 bg-blue-600 py-2 text-sm font-medium text-white'
-                        : 'rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+                        ? 'option-active'
+                        : 'option'
                     "
                   >
                     {{ net }}
@@ -138,8 +138,8 @@ const QUALITY_LABELS: Record<number, { title: string; color: string }> = {
                   (click)="quality = q"
                   [class]="
                     quality === q
-                      ? 'rounded-lg border border-gray-900 bg-gray-900 py-2 text-sm font-semibold text-white'
-                      : 'rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+                      ? 'option-active'
+                      : 'option'
                   "
                 >
                   {{ q }}
@@ -165,14 +165,14 @@ const QUALITY_LABELS: Record<number, { title: string; color: string }> = {
             <button
               type="button"
               (click)="cancel()"
-              class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              class="btn-secondary"
             >
               Anulează
             </button>
             <button
               type="submit"
               [disabled]="submitting || success"
-              class="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              class="btn-primary px-5"
             >
               {{ submitting ? 'Se salvează...' : 'Trimite raportul' }}
             </button>

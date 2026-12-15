@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Unsubscribe } from 'firebase/firestore';
 import { FirebaseService } from '../../core/firebase.service';
-import { arcgisOAuthEnabled, arcgisSignIn, arcgisSignOut, arcgisUser } from '../../core/arcgis-auth';
 import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } from '../../core/map.service';
 
 @Component({
@@ -18,14 +17,14 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
       <button
         type="button"
         (click)="panelOpen = !panelOpen"
-        class="absolute left-3 top-3 z-10 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 shadow-md hover:bg-gray-50"
+        class="btn-secondary absolute left-3 top-3 z-10 shadow-md"
       >
         {{ panelOpen ? 'Ascunde filtrele' : 'Filtre și straturi' }}
       </button>
 
       @if (panelOpen) {
         <aside
-          class="absolute left-3 top-14 z-10 max-h-[calc(100%-5rem)] w-72 space-y-4 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-lg"
+          class="panel absolute left-3 top-16 z-10 max-h-[calc(100%-5.5rem)] w-72 space-y-4 overflow-y-auto p-4 text-sm"
         >
           <section class="space-y-3">
             <h2 class="font-semibold text-gray-900">Măsurători de semnal</h2>
@@ -35,7 +34,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.operator"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toți operatorii</option>
                 <option value="Digi">Digi</option>
@@ -49,7 +48,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.networkType"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">4G și 5G</option>
                 <option value="4G">4G</option>
@@ -71,7 +70,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.fee"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toate</option>
                 <option value="no">Gratuit</option>
@@ -86,7 +85,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               <select
                 [(ngModel)]="filters.wifiType"
                 (ngModelChange)="applyFilters()"
-                class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5"
+                class="select"
               >
                 <option value="">Toate tipurile</option>
                 @for (t of wifiTypes; track t) {
@@ -105,36 +104,6 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
               </label>
             }
           </section>
-
-          @if (oauthEnabled) {
-            <section class="space-y-2 border-t border-gray-100 pt-4">
-              <h2 class="font-semibold text-gray-900">ArcGIS Online</h2>
-              @if (arcgisUser) {
-                <p class="text-gray-700">Conectat ca <strong>{{ arcgisUser }}</strong>; straturile private sunt încărcate.</p>
-                <button
-                  type="button"
-                  (click)="arcgisLogout()"
-                  class="w-full rounded-lg border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Deconectare ArcGIS
-                </button>
-              } @else {
-                <p class="text-xs text-gray-500">
-                  Straturile publicate în ArcGIS Online (Feature Service privat) necesită autentificare.
-                </p>
-                <button
-                  type="button"
-                  (click)="arcgisLogin()"
-                  class="w-full rounded-lg bg-gray-900 px-3 py-1.5 font-medium text-white hover:bg-gray-700"
-                >
-                  Conectare ArcGIS Online
-                </button>
-                @if (arcgisError) {
-                  <p class="rounded-lg bg-amber-50 px-2 py-1.5 text-xs text-amber-800">{{ arcgisError }}</p>
-                }
-              }
-            </section>
-          }
 
           <section class="space-y-2 border-t border-gray-100 pt-4">
             <h2 class="font-semibold text-gray-900">Legendă</h2>
@@ -176,7 +145,7 @@ import { DEFAULT_FILTERS, LayerKey, MapFilters, MapService, QUALITY_COLORS } fro
 
       <a
         routerLink="/raporteaza"
-        class="absolute bottom-8 right-4 z-10 rounded-full bg-blue-600 px-5 py-3 text-sm font-medium text-white shadow-lg hover:bg-blue-700"
+        class="absolute bottom-8 right-4 z-10 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-cream shadow-lg hover:bg-brand-700"
       >
         + Raportează semnal
       </a>
@@ -192,10 +161,6 @@ export class MapComponent implements OnInit, OnDestroy {
   counts = { wifi: 0, measurements: 0 };
   dbError = '';
   layerList: { key: LayerKey; label: string; visible: boolean }[] = [];
-
-  readonly oauthEnabled = arcgisOAuthEnabled();
-  arcgisUser = arcgisUser();
-  arcgisError = '';
 
   readonly qualities = [1, 2, 3, 4, 5];
   readonly colors = QUALITY_COLORS;
@@ -252,23 +217,6 @@ export class MapComponent implements OnInit, OnDestroy {
     this.maps.setLayerVisible(key, visible);
     const item = this.layerList.find((l) => l.key === key);
     if (item) item.visible = visible;
-  }
-
-  async arcgisLogin() {
-    this.arcgisError = '';
-    try {
-      // Fluxul OAuth face redirect către ArcGIS Online și revine în aplicație;
-      // la revenire main.ts preia sesiunea și harta încarcă straturile private.
-      await arcgisSignIn();
-      window.location.reload();
-    } catch (e) {
-      console.warn('Autentificare ArcGIS eșuată:', e);
-      this.arcgisError = 'Autentificarea ArcGIS nu a reușit (verifică Client ID-ul și Redirect URL-ul).';
-    }
-  }
-
-  arcgisLogout() {
-    arcgisSignOut();
   }
 
   ngOnDestroy() {
