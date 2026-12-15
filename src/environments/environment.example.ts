@@ -11,9 +11,16 @@ export const environment = {
     appId: 'COMPLETEAZA',
   },
   arcgis: {
-    // API key cu acces la layerele publicate (sau lasă gol și autentifică-te cu contul ArcGIS)
+    // API key cu acces la layerele publicate. Conturile publice ArcGIS Online NU pot expune
+    // Feature Service-uri prin API key -> lasă gol și folosește oauthAppId (login ArcGIS).
     apiKey: '',
-    // URL-urile Feature Service din ArcGIS Online (completează după publicare)
+    // Client ID al aplicației OAuth din ArcGIS Online (acces privat la Feature Service-uri).
+    // Redirect URL-uri de înregistrat: http://localhost:4200 și URL-ul Firebase Hosting.
+    oauthAppId: '',
+    portalUrl: 'https://www.arcgis.com',
+    // URL-urile straturilor. Acceptă:
+    //  - Feature Service ArcGIS Online: https://services.arcgis.com/.../FeatureServer/0
+    //  - WFS (GeoServer, OGC): http://localhost:8080/geoserver/ows?service=WFS&typeName=signalmap:sectoare
     wifiLayerUrl: '',
     sectoareLayerUrl: '',
     cellTowersLayerUrl: '',
